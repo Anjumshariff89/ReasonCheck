@@ -3,13 +3,14 @@ services:
     name: reasoncheck-backend
     runtime: python
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt && python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='./fastembed_cache', threads=1)"
-    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements.txt && python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='./fastembed_cache', threads=1)" && npm --prefix frontend install && npm --prefix frontend run build
+    startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: FASTEMBED_CACHE_DIR
+        value: ./fastembed_cache
       - key: GEMINI_MODEL_ID
         value: gemini-3.5-flash-lite
       - key: GEMINI_API_KEY
@@ -17,6 +18,4 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: ALLOWED_ORIGINS
         sync: false

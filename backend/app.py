@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import sys
 import traceback
 from contextlib import asynccontextmanager
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent
+REPO_ROOT = BACKEND_DIR.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from src.generator import synthesize_reasoning
@@ -21,7 +29,8 @@ from src.schemas import (
     RetrieveResponse,
 )
 
-load_dotenv()
+load_dotenv(BACKEND_DIR / ".env")
+load_dotenv(REPO_ROOT / ".env")
 
 
 @asynccontextmanager
@@ -41,7 +50,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Public read/query API: allow localhost, 127.0.0.1, file:// (null), and Vercel domains
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -62,12 +70,6 @@ def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
             "detail": f"{type(exc).__name__}: {exc}",
         },
     )
-
-
-@app.get("/")
-def root() -> dict[str, str]:
-    """Root status endpoint for Render and browser health verification."""
-    return {"status": "ok", "service": "ReasonCheck API"}
 
 
 @app.get("/health")
@@ -165,3 +167,13 @@ def analyze_endpoint(payload: AnalyzeRequest) -> AnalyzeResponse | JSONResponse:
         },
         disclaimer=post["disclaimer"],
     )
+
+
+# Mount static Next.js export (frontend/out) AFTER all /api/* and /health routes
+FRONTEND_OUT_DIR = REPO_ROOT / "frontend" / "out"
+if FRONTEND_OUT_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_OUT_DIR), html=True), name="frontend")
+else:
+    @app.get("/")
+    def root_fallback() -> dict[str, str]:
+        return {"status": "ok", "service": "ReasonCheck API"}
