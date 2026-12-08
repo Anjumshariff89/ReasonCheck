@@ -15,7 +15,11 @@ def test_health_endpoint() -> None:
     client = TestClient(app)
     resp = client.get("/health")
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok", "service": "reasoncheck-backend"}
+    assert resp.json() == {"status": "ok", "service": "ReasonCheck API"}
+
+    root_resp = client.get("/")
+    assert root_resp.status_code == 200
+    assert root_resp.json() == {"status": "ok", "service": "ReasonCheck API"}
 
 
 def test_no_heavy_ml_frameworks_installed() -> None:

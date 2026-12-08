@@ -25,3 +25,5 @@ frontend/out/
 chroma_db/
 .DS_Store
 Thumbs.db
+.playwright-mcp/
+*.tsbuildinfo
