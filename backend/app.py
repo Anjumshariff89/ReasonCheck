@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import traceback
+from contextlib import asynccontextmanager
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +13,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 from src.generator import synthesize_reasoning
 from src.guardrails import RESEARCH_DISCLAIMER, validate_query, validate_response
-from src.retriever import retrieve_judgments
+from src.retriever import get_cached_embedder, retrieve_judgments
 from src.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -20,10 +23,22 @@ from src.schemas import (
 
 load_dotenv()
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize the FastEmbed singleton once at startup."""
+    try:
+        get_cached_embedder(threads=1)
+    except Exception:
+        traceback.print_exc()
+    yield
+
+
 app = FastAPI(
     title="ReasonCheck API",
     description="AI-Powered Court Reasoning Analyser for Indian Bail Jurisprudence",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # Public read/query API: allow localhost, 127.0.0.1, file:// (null), and Vercel domains
@@ -39,11 +54,12 @@ app.add_middleware(
 @app.exception_handler(Exception)
 def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return structured JSON on unexpected errors so CORSMiddleware headers stay intact."""
+    traceback.print_exc()
     return JSONResponse(
         status_code=500,
         content={
             "status": "error",
-            "detail": f"Internal server error: {type(exc).__name__}",
+            "detail": f"{type(exc).__name__}: {exc}",
         },
     )
 
@@ -67,7 +83,8 @@ def retrieve_endpoint(payload: RetrieveRequest) -> RetrieveResponse | JSONRespon
     try:
         result = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
         return RetrieveResponse(**result)
-    except (ValueError, PostgrestAPIError) as exc:
+    except (ValueError, PostgrestAPIError, Exception) as exc:
+        traceback.print_exc()
         return JSONResponse(
             status_code=503,
             content={
@@ -76,9 +93,9 @@ def retrieve_endpoint(payload: RetrieveRequest) -> RetrieveResponse | JSONRespon
                 "active_filters": filters or {},
                 "count": 0,
                 "results": [],
-                "no_match_message": f"Retrieval service configuration/database error: {exc}",
+                "no_match_message": f"Retrieval error ({type(exc).__name__}): {exc}",
                 "suggested_relaxations": [
-                    "Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment variables."
+                    "Check Render logs for traceback and verify SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY."
                 ],
             },
         )
@@ -100,18 +117,17 @@ def analyze_endpoint(payload: AnalyzeRequest) -> AnalyzeResponse | JSONResponse:
     filters = payload.filters.model_dump(exclude_none=True) if payload.filters else None
     try:
         retrieval = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
-    except (ValueError, PostgrestAPIError) as exc:
+    except (ValueError, PostgrestAPIError, Exception) as exc:
+        traceback.print_exc()
         return JSONResponse(
             status_code=503,
             content=AnalyzeResponse(
                 status="error",
                 query=payload.query,
                 active_filters=filters or {},
-                no_match_message=(
-                    f"Database/credential error while querying Supabase: {exc}"
-                ),
+                no_match_message=f"Supabase/retrieval error ({type(exc).__name__}): {exc}",
                 suggested_relaxations=[
-                    "Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (no extra spaces or quotes)."
+                    "Verify SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and FastEmbed cache_dir."
                 ],
                 disclaimer=RESEARCH_DISCLAIMER,
             ).model_dump(),

@@ -19,6 +19,7 @@ from supabase import Client, create_client
 load_dotenv()
 
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+FASTEMBED_CACHE_DIR = os.getenv("FASTEMBED_CACHE_DIR", "./fastembed_cache")
 MAX_QUERY_CHARS = 2000
 DEFAULT_TOP_K = 8
 
@@ -50,8 +51,12 @@ _COURT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 
 @functools.lru_cache(maxsize=1)
 def get_cached_embedder(threads: int = 1) -> TextEmbedding:
-    """Lazy-load and cache FastEmbed ONNX model (threads=1)."""
-    return TextEmbedding(model_name=EMBEDDING_MODEL, threads=threads)
+    """Load and cache FastEmbed ONNX model once (cache_dir=./fastembed_cache, threads=1)."""
+    return TextEmbedding(
+        model_name=EMBEDDING_MODEL,
+        cache_dir=FASTEMBED_CACHE_DIR,
+        threads=threads,
+    )
 
 
 @functools.lru_cache(maxsize=1)
@@ -173,7 +178,7 @@ def retrieve_judgments(
     emb = embedder or get_cached_embedder(threads=1)
     client = supabase_client or get_cached_supabase()
 
-    q_vec = next(emb.embed([normalized_query])).tolist()
+    q_vec = next(emb.embed([normalized_query], batch_size=1)).tolist()
     rpc_params = {
         "query_embedding": q_vec,
         "query_text": normalized_query,

@@ -22,7 +22,7 @@
    - **Root Directory:** `backend`
    - **Runtime:** `Python 3` (pinned to `3.11.9` via [backend/runtime.txt](../backend/runtime.txt))
    - **Docker:** None (native Python build)
-   - **Build Command:** `pip install -r requirements.txt`
+   - **Build Command:** `pip install -r requirements.txt && python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='./fastembed_cache', threads=1)"`
    - **Start Command:** `uvicorn app:app --host 0.0.0.0 --port $PORT`
    - **Health Check Path:** `/health`
 2. Configure **Render Environment Variables** (never commit to Git):

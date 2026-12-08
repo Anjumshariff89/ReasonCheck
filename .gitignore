@@ -23,6 +23,8 @@ frontend/out/
 
 # Local artifacts & OS files
 chroma_db/
+fastembed_cache/
+backend/fastembed_cache/
 .DS_Store
 Thumbs.db
 .playwright-mcp/

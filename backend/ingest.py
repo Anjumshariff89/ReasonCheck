@@ -45,8 +45,9 @@ def get_supabase_client() -> Client:
 
 
 def get_embedder(threads: int = 1) -> TextEmbedding:
-    """Initialize FastEmbed ONNX model with threads=1 for 512 MB RAM discipline."""
-    return TextEmbedding(model_name=EMBEDDING_MODEL, threads=threads)
+    """Initialize FastEmbed ONNX model with cache_dir=./fastembed_cache and threads=1."""
+    cache_dir = os.getenv("FASTEMBED_CACHE_DIR", "./fastembed_cache")
+    return TextEmbedding(model_name=EMBEDDING_MODEL, cache_dir=cache_dir, threads=threads)
 
 
 def load_chunks(jsonl_path: Path = SUPABASE_CHUNKS_JSONL) -> list[dict[str, Any]]:
