@@ -56,12 +56,15 @@ def get_cached_embedder(threads: int = 1) -> TextEmbedding:
 
 @functools.lru_cache(maxsize=1)
 def get_cached_supabase() -> Client:
-    """Lazy-load and cache Supabase client."""
+    """Lazy-load and cache Supabase client (supports SUPABASE_SERVICE_ROLE_KEY or SUPABASE_KEY)."""
     url = os.getenv("SUPABASE_URL", "").strip()
-    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    key = (
+        os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.getenv("SUPABASE_KEY", "").strip()
+    )
     if not url or "your-project" in url or not key or "your_supabase" in key:
         raise ValueError(
-            "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in backend/.env"
+            "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY) must be set."
         )
     return create_client(url, key)
 

@@ -29,3 +29,23 @@ def test_health_endpoint_returns_ok() -> None:
     resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.json()["status"] == "ok"
+
+
+def test_analyze_returns_json_with_cors_on_supabase_api_error(monkeypatch) -> None:
+    from postgrest.exceptions import APIError as PostgrestAPIError
+
+    def _raise_api_error(*args, **kwargs):
+        raise PostgrestAPIError({"message": "Invalid API key"})
+
+    monkeypatch.setattr("app.retrieve_judgments", _raise_api_error)
+    client = TestClient(app)
+    resp = client.post(
+        "/api/analyze",
+        headers={"Origin": "https://reasoncheck.vercel.app"},
+        json={"query": "What reasons do courts give when rejecting bail in narcotics cases?"},
+    )
+    assert resp.status_code == 503
+    assert resp.headers.get("access-control-allow-origin") == "*"
+    body = resp.json()
+    assert body["status"] == "error"
+    assert "Invalid API key" in body["no_match_message"]

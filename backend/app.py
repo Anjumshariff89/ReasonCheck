@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import os
-
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 from src.generator import synthesize_reasoning
 from src.guardrails import RESEARCH_DISCLAIMER, validate_query, validate_response
@@ -36,6 +36,18 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(Exception)
+def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return structured JSON on unexpected errors so CORSMiddleware headers stay intact."""
+    return JSONResponse(
+        status_code=500,
+        content={
+            "status": "error",
+            "detail": f"Internal server error: {type(exc).__name__}",
+        },
+    )
+
+
 @app.get("/")
 def root() -> dict[str, str]:
     """Root status endpoint for Render and browser health verification."""
@@ -49,15 +61,31 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/retrieve", response_model=RetrieveResponse)
-def retrieve_endpoint(payload: RetrieveRequest) -> RetrieveResponse:
+def retrieve_endpoint(payload: RetrieveRequest) -> RetrieveResponse | JSONResponse:
     """Hybrid semantic + FTS + metadata retrieval via Supabase RRF."""
     filters = payload.filters.model_dump(exclude_none=True) if payload.filters else None
-    result = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
-    return RetrieveResponse(**result)
+    try:
+        result = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
+        return RetrieveResponse(**result)
+    except (ValueError, PostgrestAPIError) as exc:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "query": payload.query,
+                "active_filters": filters or {},
+                "count": 0,
+                "results": [],
+                "no_match_message": f"Retrieval service configuration/database error: {exc}",
+                "suggested_relaxations": [
+                    "Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment variables."
+                ],
+            },
+        )
 
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
-def analyze_endpoint(payload: AnalyzeRequest) -> AnalyzeResponse:
+def analyze_endpoint(payload: AnalyzeRequest) -> AnalyzeResponse | JSONResponse:
     """Pre-guardrails -> hybrid retrieval -> Gemini synthesis -> post-guardrails."""
     pre = validate_query(payload.query)
     if not pre["allowed"]:
@@ -70,7 +98,25 @@ def analyze_endpoint(payload: AnalyzeRequest) -> AnalyzeResponse:
         )
 
     filters = payload.filters.model_dump(exclude_none=True) if payload.filters else None
-    retrieval = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
+    try:
+        retrieval = retrieve_judgments(query=payload.query, filters=filters, k=payload.k)
+    except (ValueError, PostgrestAPIError) as exc:
+        return JSONResponse(
+            status_code=503,
+            content=AnalyzeResponse(
+                status="error",
+                query=payload.query,
+                active_filters=filters or {},
+                no_match_message=(
+                    f"Database/credential error while querying Supabase: {exc}"
+                ),
+                suggested_relaxations=[
+                    "Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (no extra spaces or quotes)."
+                ],
+                disclaimer=RESEARCH_DISCLAIMER,
+            ).model_dump(),
+        )
+
     if retrieval["status"] == "no_match":
         return AnalyzeResponse(
             status="no_match",

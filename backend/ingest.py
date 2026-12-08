@@ -33,10 +33,13 @@ TABLE_NAME = "bail_judgment_chunks"
 
 def get_supabase_client() -> Client:
     url = os.getenv("SUPABASE_URL", "").strip()
-    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    key = (
+        os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.getenv("SUPABASE_KEY", "").strip()
+    )
     if not url or "your-project" in url or not key or "your_supabase" in key:
         raise ValueError(
-            "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in backend/.env"
+            "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY) must be set in backend/.env"
         )
     return create_client(url, key)
 

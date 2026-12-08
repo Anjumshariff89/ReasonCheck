@@ -123,7 +123,7 @@ def synthesize_reasoning(
     retrieved_cases = retrieval_result["results"]
     low_evidence = retrieval_result.get("status") == "low_evidence" or len(retrieved_cases) < 3
     user_prompt = build_user_prompt(query, retrieved_cases, low_evidence=low_evidence)
-    resolved_model = model_id or os.getenv("GEMINI_MODEL_ID", DEFAULT_GEMINI_MODEL_ID)
+    resolved_model = (model_id or os.getenv("GEMINI_MODEL_ID", DEFAULT_GEMINI_MODEL_ID)).strip()
 
     ipc_list = [str(c.get("ipc_sections", "Unknown")) for c in retrieved_cases]
     combined_docs = " ".join(str(c.get("chunk_text", "")) for c in retrieved_cases)
