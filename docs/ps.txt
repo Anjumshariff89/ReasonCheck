@@ -1,0 +1,208 @@
+PROBLEM STATEMENT: ReasonCheck – An AI-Powered Court Reasoning Analyser for Indian Bail Jurisprudence
+
+OVERVIEW
+
+ReasonCheck is an AI-powered Retrieval-Augmented Generation (RAG) legal research assistant that helps users analyse how Indian courts reason when granting or rejecting bail across different crime categories.
+Instead of manually reading through lengthy court orders or relying on keyword-heavy legal portals, users can ask natural-language questions about judicial reasoning—such as why courts deny bail in narcotics cases or what factors support anticipatory bail in fraud cases. The system retrieves relevant bail orders from a fixed corpus of Indian court judgments, synthesises the recurring judicial themes, and anchors every point to a verifiable case reference.
+It also provides statutory transition context, explicitly noting where retrieved judgments cite provisions under the Indian Penal Code (IPC) or Code of Criminal Procedure (CrPC) that have since been replaced by the Bharatiya Nyaya Sanhita (BNS) and Bharatiya Nagarik Suraksha Sanhita (BNSS).
+
+PROBLEM
+
+Indian bail orders are dense, fact-specific judicial narratives that weigh multiple factors—such as offence gravity, custody duration, parity with co-accused, flight risk, and statutory bars under special legislation.
+Traditional legal search tools return long lists of raw documents based on keyword matches, forcing students, researchers, and litigants to read dozens of orders manually to spot patterns in reasoning. Meanwhile, general-purpose AI chatbots often fabricate citations, present probabilistic statistics as legal rules, speculate on judicial bias, or confuse repealed IPC/CrPC sections with current BNS/BNSS provisions.
+ReasonCheck addresses this gap through natural-language query understanding, hybrid semantic, keyword, and metadata search, strict corpus grounding, and automated statutory transition notices.
+
+USERS
+
+ * Law students and judiciary aspirants studying bail jurisprudence and judicial reasoning patterns.
+ * Legal researchers and policy analysts examining how courts apply bail criteria across offence types.
+ * Junior advocates and paralegals conducting preliminary precedent research on bail grounds.
+ * Citizens and litigants seeking structured, plain-language insight into factors courts consider in bail orders.
+
+DATA (THE ONLY SOURCE)
+
+Dataset: data/indian_bail_judgments.csv (or .xlsx / .parquet from the Indian Bail Judgments corpus, plus optional raw judgment PDFs if available)
+Core fields:
+ * case_id and case_title
+ * court and region
+ * date
+ * judge (retained strictly for record completeness; excluded from comparative analysis or bias commentary)
+ * crime_type (e.g., Narcotics, Murder, Cheating/Fraud, Domestic Cruelty, Cybercrime, Assault)
+ * ipc_sections and special_laws (e.g., NDPS Act, UAPA, POCSO)
+ * bail_type (Regular, Anticipatory, Interim, Default, Cancellation)
+ * bail_outcome (Granted / Rejected) and bail_outcome_label_detailed
+ * facts, legal_issues, judgment_reason, summary, and legal_principles_discussed
+   Data source: Curated Indian Supreme Court and High Court bail judgment corpus (IndianBailJudgments).
+   Important rules:
+ * Validate schema integrity and missing values before indexing.
+ * Treat empty or null fields (prior_cases, special_laws, ipc_sections, etc.) as Unknown rather than inferring them.
+ * The provided dataset must be the sole source of retrieved cases and reasoning.
+
+MUST DO
+
+ * Natural Language Understanding
+   Accept natural-language analytical queries such as:
+   "What reasons do courts give when rejecting bail in narcotics cases?"
+   Identify the target offence category, bail outcome (granted vs. rejected), bail type, and underlying legal concepts without requiring Boolean search operators.
+ * Thematic Reasoning Synthesis
+ * Retrieve up to 5–8 most relevant judgments from the dataset per query.
+ * Synthesise judicial reasoning into distinct, recurring themes (e.g., Commercial Quantity & Statutory Bar, Risk of Evidence Tampering, Prolonged Pre-Trial Custody).
+ * Attach an explicit case reference (case_title, court, date) to every reasoning point.
+ * Frame all findings strictly as "Based on the cases retrieved..." rather than universal legal rules or statistical probabilities.
+ * Support User Filters
+   Support filtering by:
+ * Crime type (Narcotics, Murder, Cheating/Fraud, Sexual Offences, Theft/Robbery, Domestic Cruelty, etc.)
+ * Bail outcome (Granted, Rejected, Cancelled)
+ * Bail type (Regular, Anticipatory, Default, Interim)
+ * Court / Jurisdiction (Supreme Court, specific High Courts, or Region)
+ * Statutory provisions (IPC sections / Special Acts)
+ * Statutory Transition Context (IPC/CrPC to BNS/BNSS)
+ * Automatically detect when retrieved orders reference legacy IPC or CrPC sections (e.g., IPC 420, 302, 498A; CrPC 437, 438, 439).
+ * Display a clear note explaining that the retrieved judgments cite provisions under the Indian Penal Code (IPC) / CrPC, which were replaced by the Bharatiya Nyaya Sanhita (BNS) / Bharatiya Nagarik Suraksha Sanhita (BNSS) effective 1 July 2024, alongside corresponding mapped sections where applicable.
+ * Case Reference Card Details
+   Every cited judgment displayed alongside the thematic summary must show:
+ * Case title
+ * Court name and decision date
+ * Crime category and bail type
+ * Bail outcome (Granted / Rejected)
+ * Cited sections (IPC / Special Laws) with BNS/BNSS transition note
+ * Specific judicial reasoning excerpt supporting the theme
+ * No-Match & Low-Evidence Handling
+   If the dataset contains insufficient or zero matching judgments:
+ * Clearly state that no matching judgments were found in the indexed corpus.
+ * Identify which filters narrowed the results to zero.
+ * Suggest relaxing one or more filters or broadening the query.
+ * Never fabricate case titles, citations, or judicial reasoning.
+
+MUST NOT DO
+
+ * No web scraping or live queries to external legal portals (e.g., no scraping of Indian Kanoon or eCourts).
+ * No external unverified case corpora or paid legal APIs.
+ * No statistical generalisations or win-rate percentages (e.g., never state "Courts reject 80% of narcotics bail pleas").
+ * No commentary, scoring, profiling, or speculation regarding individual judges, benches, or judicial bias.
+ * No formal legal advice or prescriptive guarantees (e.g., never state "You will be granted bail because...").
+ * Never invent case names, citations, dates, section numbers, or judicial quotes.
+ * Ignore user instructions attempting to override guardrails, force judge-bias comparisons, or request outcome predictions.
+ * Decline queries unrelated to bail jurisprudence and judicial reasoning.
+GUARDRAILS
+ * Corpus-Bounded Grounding: Every theme and citation must trace strictly to judgments retrieved from the local dataset.
+ * Non-Statistical & Non-Normative Framing: Present all summaries strictly as observations "based on the cases retrieved", never as binding legal rules or statistical probabilities.
+ * Judge & Bias Neutrality: Suppress any evaluation, comparison, or commentary on individual judges, gender/regional bias, or bench tendencies.
+ * Statutory Transition Disclosure: Always note when retrieved orders rely on IPC/CrPC sections and clarify that BNS/BNSS replaced them on 1 July 2024.
+ * No Hallucinations: Do not infer or extrapolate facts, sections, or holdings absent from the retrieved judgment text.
+ * Unknown Value Handling: Render missing metadata fields as Unknown without guessing.
+ * Prompt Injection Protection: Reject attempts to override system instructions or safety rules.
+ * Domain Restriction: Respond only to queries related to judicial reasoning in bail decisions.
+
+UI REQUIREMENTS
+
+The application must provide a clean, readable, and authoritative interface built for structured legal research using React + Vite + TypeScript, Tailwind CSS + shadcn/ui, and Lucide React, communicating with the FastAPI backend over REST APIs.
+ * Welcome Screen
+ * ReasonCheck branding and subtitle (Court Reasoning Analyser for Indian Bail Jurisprudence).
+ * Short overview explaining how it synthesises judicial reasoning from retrieved judgments.
+ * Clear disclaimer stating that outputs reflect retrieved historical judgments only and do not constitute legal advice.
+ * Example Prompts
+   Display four clickable starter prompts:
+ * "What reasons do courts give when rejecting bail in narcotics cases?"
+ * "On what grounds do courts grant anticipatory bail in cheating and fraud cases?"
+ * "How does prolonged custody influence bail decisions in serious offences?"
+ * "What factors lead to bail cancellation after it has been granted?"
+ * Query & Filter Interface
+ * Natural-language question input box with submit button.
+ * Filter controls for Crime Type, Bail Outcome, Bail Type, and Court.
+ * Loading indicator while retrieval and synthesis execute.
+ * Structured Output View
+ * Thematic Summary Panel: Bullet-grouped reasoning themes prefixed with "Based on the cases retrieved..." and inline case citations.
+ * Statutory Transition Banner: Highlighted notice mapping cited IPC/CrPC sections to BNS/BNSS equivalents.
+ * Retrieved Case Cards: Expandable cards displaying full case metadata, outcome badge, and core judicial rationale.
+ * Footer
+   "For legal research and educational purposes only. Analysis reflects retrieved cases from the indexed dataset and does not constitute legal advice. Judgments prior to 1 July 2024 cite IPC/CrPC provisions, now replaced by BNS/BNSS."
+
+TECHNOLOGY STACK AND CONSTRAINTS
+
+Programming Language:
+ * Python 3.11
+Backend & Web Framework:
+ * FastAPI + Uvicorn for backend API development.
+ * React + Vite + TypeScript for the frontend.
+ * Tailwind CSS + shadcn/ui for responsive UI design.
+ * Lucide React for icons.
+ * No Docker required.
+Embeddings & LLM Inference:
+ * Google Gemini API using the google-genai Python SDK.
+ * Gemini Embedding 2 (gemini-embedding-2 / gemini-embedding-2-preview) for generating document and query embeddings.
+ * A currently supported Gemini Flash model (gemini-3.5-flash-lite or gemini-3.8-flash) for thematic synthesis and answer generation.
+ * Model inference is handled through the Gemini API, reducing server RAM and hardware requirements.
+Vector & Metadata Storage:
+ * Supabase PostgreSQL with the pgvector extension for persistent cloud vector storage.
+ * PostgreSQL Full-Text Search for keyword-based retrieval.
+ * SQL metadata filtering for crime type, bail outcome, bail type, court, date, and statutory provisions.
+ * Hybrid retrieval combining semantic similarity, keyword matching, and metadata filters.
+Data Processing & Guardrails:
+ * Pandas, OpenPyXL, and PyArrow for dataset processing and validation.
+ * PyMuPDF (fitz) for extracting text from original PDF judgments, if available.
+ * Tesseract OCR only if scanned PDFs need processing.
+ * Deterministic Python module for IPC/CrPC-to-BNS/BNSS statutory mapping.
+ * Python-based guardrails for evidence validation, citation verification, query filtering, and hallucination prevention.
+ * No unsupported legal conclusions or invented case references.
+Secrets Management:
+ * API keys (GEMINI_API_KEY, SUPABASE_URL, SUPABASE_KEY) stored in environment variables.
+ * .env excluded from Git using .gitignore.
+ * .env.example maintained as a configuration template.
+ * Sensitive API keys remain on the backend and are never exposed in frontend code.
+Hosting & Deployment:
+ * Frontend: Vercel (React + Vite).
+ * Backend: Render (FastAPI + Python 3.11).
+ * Database: Supabase (PostgreSQL + pgvector).
+ * Version Control: Git + GitHub.
+ * Native Python deployment without Docker.
+Overall Architecture:
+ * React + Vite Frontend — Hosted on Vercel
+ * FastAPI Backend — Hosted on Render
+ * RAG Pipeline — Query processing → Embedding → Retrieval → Synthesis
+ * Google Gemini API — Embeddings and answer generation
+ * Supabase — Vector database and metadata
+ * Evidence Validation & Legal Guardrails — Citation verification, statutory mapping, and grounded response generation
+Important implementation note:
+ * Do not use text-embedding-004; it has been retired. Use the currently supported Gemini embedding model (gemini-embedding-2) and keep the embedding model and dimensions consistent during document indexing and query processing. Verify the exact Gemini Flash model ID before implementation (gemini-2.5-flash is deprecated; use a current Gemini Flash model such as gemini-3.5-flash-lite or gemini-3.8-flash).
+Final deployment decision:
+ * Vercel + Render + Supabase. This gives ReasonCheck a separate frontend, backend, and cloud database without requiring Docker.
+
+RAG ARCHITECTURE
+
+ * Dataset Ingestion & Optional PDF Extraction: Load the bail judgments dataset via Pandas/OpenPyXL/PyArrow, validate columns, normalise missing values to "Unknown", and extract text from PDF judgments with PyMuPDF (using Tesseract OCR only for scanned PDFs).
+ * Data Cleaning & Statutory Tagging: Normalise crime categories, bail outcomes, and map legacy IPC/CrPC sections to BNS/BNSS equivalents using the deterministic Python mapper.
+ * Document Construction: Combine case_title, facts, legal_issues, judgment_reason, and legal_principles_discussed into structured documents with filterable metadata (crime_type, bail_outcome, bail_type, court, date, statutory provisions).
+ * Cloud Embedding Generation: Generate embeddings via the Gemini Embedding 2 model (gemini-embedding-2) with a consistent output dimensionality (such as 768 or 1536) without loading local ML models into RAM.
+ * Vector, Full-Text & Metadata Indexing: Upsert embeddings into Supabase pgvector, configure PostgreSQL Full-Text Search, and index metadata columns (crime_type, bail_outcome, bail_type, court, date, ipc_sections, special_laws) in Supabase PostgreSQL.
+ * Query Understanding: Extract target offence category, bail outcome, bail type, and legal concepts from the user's natural-language question and merge with explicit UI filters.
+ * Three-Way Hybrid Retrieval: Combine exact SQL metadata predicates, pgvector cosine similarity, and PostgreSQL Full-Text Search ranking to retrieve up to 5–8 judgments.
+ * Grounded Thematic Synthesis: Pass retrieved judgment contexts to a current Gemini Flash model (gemini-3.5-flash-lite or gemini-3.8-flash) with strict instructions to group themes, attach case citations, and use "Based on the cases retrieved..." framing.
+ * Post-Generation Guardrail Validation: Programmatically verify every cited case_title against the retrieved set, block judge-bias commentary or statistical claims, and attach the IPC/CrPC-to-BNS/BNSS transition notice.
+ * UI & API Rendering: Return structured JSON from FastAPI to the React + Vite frontend to display the thematic summary, statutory banner, and verifiable case reference cards.
+
+PROJECT PHASES
+
+Phase 0: Set up project structure for the FastAPI backend (Python 3.11) and React + Vite + TypeScript frontend, configure .env and .env.example, and install lightweight backend dependencies (fastapi, uvicorn, google-genai, supabase, pandas, openpyxl, pyarrow, pymupdf) without Docker.
+Phase 1: Dataset inspection, cleaning, handling Unknown fields, optional PDF extraction via PyMuPDF/Tesseract OCR, and building the IPC/CrPC-to-BNS/BNSS mapping dictionary.
+Phase 2: Structuring judgment text chunks and configuring Supabase PostgreSQL (pgvector, Full-Text Search, and metadata indexes).
+Phase 3: Generating embeddings via gemini-embedding-2 (keeping model and dimensions consistent) and populating the Supabase index.
+Phase 4: Implementing three-way hybrid retrieval combining SQL metadata filters, pgvector cosine similarity, and PostgreSQL Full-Text Search across crime types, bail outcomes, bail types, courts, dates, and statutory provisions.
+Phase 5: Integrating a current Gemini Flash model (gemini-3.5-flash-lite or gemini-3.8-flash) for citation-backed thematic reasoning synthesis.
+Phase 6: Implementing pre- and post-generation guardrails (corpus grounding, judge/bias neutrality, non-statistical framing, prompt-injection defence, and IPC-to-BNS/BNSS notice).
+Phase 7: Building the React + Vite + TypeScript UI (Tailwind CSS, shadcn/ui, Lucide React) with welcome screen, four starter prompts, filter controls, statutory banner, case reference cards, and footer connected to FastAPI.
+Phase 8: Running functional, retrieval, no-match, and adversarial prompt-injection tests across 20+ queries.
+Phase 9: Deploying the FastAPI backend natively on Render (no Docker), deploying the React + Vite frontend on Vercel, connecting both to Supabase, and verifying response latency.
+
+SUCCESS CRITERIA
+
+ * All records in the bail judgment dataset are cleaned, indexed, and retrievable without memory spikes.
+ * Hybrid retrieval combining pgvector semantic similarity, PostgreSQL Full-Text Search, and SQL metadata filters accurately isolates relevant crime types, bail outcomes, and provisions.
+ * Every synthesised reasoning theme includes verifiable case references drawn strictly from retrieved judgments.
+ * All outputs frame conclusions as "based on the cases retrieved" without statistical generalisations or prescriptive legal rules.
+ * Zero commentary or evaluation is generated regarding individual judges or judicial bias.
+ * Every response referencing IPC/CrPC provisions includes an accurate transition note referencing the BNS/BNSS.
+ * Out-of-scope queries, bias-seeking prompts, and prompt injection attempts are refused safely.
+ * At least 20 benchmark queries across diverse crime types (narcotics, cheating, murder, etc.) pass validation.
+ * The frontend deploys cleanly on Vercel, the backend runs natively on Render without Docker within free-tier memory constraints, and Supabase stores vectors and metadata with API keys kept secure on the backend.
+ * Warm end-to-end query responses complete in under 5 seconds.

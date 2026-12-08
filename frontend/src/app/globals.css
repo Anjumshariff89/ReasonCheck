@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --rc-ivory: #faf8f5;
+  --rc-card: #ffffff;
+  --rc-navy: #102a43;
+  --rc-gold: #b48a3e;
+}
+
+body {
+  background-color: var(--rc-ivory);
+  color: var(--rc-navy);
+}

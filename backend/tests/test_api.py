@@ -1,0 +1,31 @@
+"""Phase 8 API & OpenAPI/Swagger schema tests for FastAPI backend."""
+
+from fastapi.testclient import TestClient
+
+from app import app
+
+
+def test_openapi_swagger_schema_valid() -> None:
+    client = TestClient(app)
+    resp = client.get("/openapi.json")
+    assert resp.status_code == 200
+    spec = resp.json()
+    assert "/health" in spec["paths"]
+    assert "/api/retrieve" in spec["paths"]
+    assert "/api/analyze" in spec["paths"]
+
+    docs_resp = client.get("/docs")
+    assert docs_resp.status_code == 200
+
+
+def test_analyze_rejects_empty_query_with_422() -> None:
+    client = TestClient(app)
+    resp = client.post("/api/analyze", json={"query": ""})
+    assert resp.status_code == 422
+
+
+def test_health_endpoint_returns_ok() -> None:
+    client = TestClient(app)
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "ok"
