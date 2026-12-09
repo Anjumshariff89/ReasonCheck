@@ -1,0 +1,269 @@
+REASONCHECK (VERDICTREASON) — FRONTEND ANALYSIS AND UI/UX REQUIREMENTS REPORT
+===============================================================================
+Scope: Inspection-only audit of frontend/, backend/app.py, backend/src/schemas.py,
+and render.yaml.
+
+-------------------------------------------------------------------------------
+1. PROJECT OVERVIEW
+-------------------------------------------------------------------------------
+ReasonCheck is an AI-powered legal research assistant for Indian bail
+jurisprudence. It retrieves relevant court orders from a curated 1,200-judgment
+corpus via hybrid search (Supabase pgvector + PostgreSQL Full-Text Search +
+Reciprocal Rank Fusion) and synthesises grounded reasoning themes via Google
+Gemini Flash, wrapped in deterministic Python guardrails and IPC/CrPC ->
+BNS/BNSS (1 July 2024) statutory transition notices.
+
+The active production frontend is a Next.js 15 App Router static-export
+application (frontend/out/) served directly by the Python FastAPI backend
+(backend/app.py) under a single Render URL
+(https://reasoncheck-backend.onrender.com) within a 512 MB RAM free tier.
+(Note: A standalone prototype HTML file exists at ui/index.html and an earlier
+Streamlit prototype exists at app.py; neither is part of frontend/.)
+
+-------------------------------------------------------------------------------
+2. COMPLETE FRONTEND TECHNOLOGY STACK
+-------------------------------------------------------------------------------
+- Language: TypeScript ^5.7.2 (strict: true), types in frontend/src/types/bail.ts
+- Framework: Next.js ^15.1.0 (App Router, output: "export"), React ^19.0.0,
+  React DOM ^19.0.0
+- Styling: Tailwind CSS ^3.4.17, PostCSS ^8.4.49, Autoprefixer ^10.4.20,
+  custom CSS variables in frontend/src/app/globals.css
+- Component Primitives: shadcn/ui-pattern + Radix UI
+  (@radix-ui/react-accordion ^1.2.2, @radix-ui/react-select ^2.1.4,
+  @radix-ui/react-slot ^1.1.1, class-variance-authority ^0.7.1,
+  clsx ^2.1.1, tailwind-merge ^2.6.0)
+  Note: Only card, badge, button, and alert primitives are implemented; the
+  form currently uses native <select> and <input> elements.
+- Icons: lucide-react ^0.468.0
+- Animations: framer-motion ^11.15.0
+- Charts: recharts ^2.15.0
+- State & API: @tanstack/react-query ^5.62.0
+- Forms & Validation: react-hook-form ^7.54.0, @hookform/resolvers ^3.9.1,
+  zod ^3.24.0
+- Routing: Next.js App Router (single route /)
+- Deployment: FastAPI StaticFiles on Render (render.yaml) or Vercel
+  (frontend/vercel.json)
+
+-------------------------------------------------------------------------------
+3. FRONTEND FOLDER STRUCTURE
+-------------------------------------------------------------------------------
+frontend/
+  .env.example
+  next-env.d.ts
+  next.config.ts
+  package.json
+  package-lock.json
+  postcss.config.mjs
+  tailwind.config.ts
+  tsconfig.json
+  vercel.json
+  src/
+    app/
+      globals.css
+      layout.tsx
+      page.tsx
+    components/
+      ui/
+        alert.tsx
+        badge.tsx
+        button.tsx
+        card.tsx
+      CaseReferenceCard.tsx
+      DisclaimerFooter.tsx
+      QueryFilterForm.tsx
+      RetrievedDistributionChart.tsx
+      StarterPrompts.tsx
+      ThematicSummary.tsx
+      WelcomeHeader.tsx
+      providers.tsx
+    lib/
+      api.ts
+      utils.ts
+    types/
+      bail.ts
+
+-------------------------------------------------------------------------------
+4. PAGE AND ROUTE INVENTORY
+-------------------------------------------------------------------------------
+- / (frontend/src/app/page.tsx): Single-page legal research workspace rendering
+  WelcomeHeader, StarterPrompts, QueryFilterForm, loading/error Alerts,
+  ThematicSummary, RetrievedDistributionChart, CaseReferenceCard list, and
+  DisclaimerFooter.
+- Root Layout (frontend/src/app/layout.tsx): Metadata ("ReasonCheck — Court
+  Reasoning Analyser"), ivory/navy body classes, Providers wrapper.
+- /_not-found: Static export fallback page.
+- Navigation: No top navbar, sidebar navigation, multi-page routes, or
+  breadcrumbs exist.
+
+-------------------------------------------------------------------------------
+5. COMPONENT INVENTORY
+-------------------------------------------------------------------------------
+- Providers (src/components/providers.tsx): QueryClientProvider wrapper.
+- WelcomeHeader (src/components/WelcomeHeader.tsx): Scale icon, ReasonCheck
+  title, subtitle, corpus overview, and non-legal-advice disclaimer.
+- StarterPrompts (src/components/StarterPrompts.tsx): 4 clickable starter
+  prompts in a 2-column grid triggering analyzeBailReasoning().
+- QueryFilterForm (src/components/QueryFilterForm.tsx): RHF + Zod form
+  (min 3 chars) with query input, Analyse button, and 4 native <select> filters
+  (crime_type, bail_outcome, bail_type, court).
+- ThematicSummary (src/components/ThematicSummary.tsx): Renders blocked /
+  no_match warnings, gold Statutory Transition Context alert, and Thematic
+  Reasoning Summary card (or fallback alert).
+- RetrievedDistributionChart (src/components/RetrievedDistributionChart.tsx):
+  Recharts BarChart showing Granted vs. Rejected counts strictly for retrieved
+  cases (n = cases.length).
+- CaseReferenceCard (src/components/CaseReferenceCard.tsx): Framer Motion
+  expandable card (first card expanded by default) showing case_title, outcome
+  and crime_type badges, court, date, bail_type, ipc_sections,
+  bns_mapped_sections, special_laws, and chunk_text.
+- DisclaimerFooter (src/components/DisclaimerFooter.tsx): Persistent research
+  and 1 July 2024 BNS/BNSS transition disclaimer.
+- UI Primitives (src/components/ui/alert.tsx, badge.tsx, button.tsx, card.tsx):
+  Styled wrappers using cn() from src/lib/utils.ts.
+
+-------------------------------------------------------------------------------
+6. EXISTING UI/UX ANALYSIS
+-------------------------------------------------------------------------------
+- Dashboard Layout: Single-column vertical stack (max-w-5xl mx-auto, space-y-6).
+- Navigation & Sidebar: None; filters sit inline below the search bar.
+- Cards/Buttons/Forms: Rounded-xl white cards with subtle antique-gold borders
+  (border-[#B48A3E]/35), navy primary buttons (#102A43), native <select>
+  dropdowns (Radix Select is installed but unused).
+- Color Palette & Typography: Light mode only (#FAF8F5 ivory, #FFFFFF cards,
+  #102A43 navy, #B48A3E antique gold). System sans-serif font stack (no custom
+  web fonts loaded).
+- Dark Mode: Not supported.
+- Responsive Design: Basic Tailwind grid breakpoints (md:grid-cols-2,
+  lg:grid-cols-4).
+- Animations: Framer Motion height/opacity accordion on CaseReferenceCard;
+  Loader2 animate-spin on submit button.
+
+-------------------------------------------------------------------------------
+7. BACKEND API INTEGRATION DETAILS
+-------------------------------------------------------------------------------
+- Base URL Resolution (frontend/src/lib/api.ts -> getApiBaseUrl()):
+  1. process.env.NEXT_PUBLIC_API_URL (if set)
+  2. http://127.0.0.1:8000 when hostname is localhost/127.0.0.1 and port != 8000
+  3. "" (same-origin relative path) in production on Render or on port 8000
+- Endpoint: POST /api/analyze (Content-Type: application/json)
+  (Backend also has GET /health and POST /api/retrieve, not called by frontend.)
+- Request Payload (AnalyzeRequest):
+  { query: string, filters?: { crime_type?, bail_outcome?, bail_type?, court? }, k?: number (6) }
+- Response Payload (AnalyzeResponse):
+  status ("ok" | "fallback" | "no_match" | "blocked"), query, block_reason,
+  thematic_summary, cited_cases, statutory_notice, retrieved_cases,
+  active_filters, no_match_message, suggested_relaxations, fallback_reason,
+  guardrail_audit, disclaimer.
+  Note: Backend also returns status="error" with HTTP 503 on database/config
+  errors, which api.ts currently converts to a thrown Error because !res.ok.
+- Loading & Error States: mutation.isPending disables buttons and shows
+  cold-start info alert; mutation.isError shows warning alert.
+- Authentication: None (public read/query research API).
+- Environment Variables: Only NEXT_PUBLIC_API_URL (optional). Zero backend
+  secrets (GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) in frontend/.
+
+-------------------------------------------------------------------------------
+8. EXISTING FUNCTIONALITY INVENTORY
+-------------------------------------------------------------------------------
+- Welcome & Legal Disclaimer (WelcomeHeader.tsx): Complete, static.
+- 4 Clickable Starter Prompts (StarterPrompts.tsx): Complete, calls /api/analyze.
+- Query + Zod Validation (QueryFilterForm.tsx): Complete, calls /api/analyze.
+- 4 Metadata Filter Dropdowns (QueryFilterForm.tsx): Complete ("All" omits
+  filter; court list hardcoded to 11 courts vs. 78 in corpus).
+- Thematic Summary (ThematicSummary.tsx): Partial UX — renders raw markdown
+  ("`"### Theme 1`, `* bullets`) as plain whitespace-pre-line text.
+- Statutory Transition Banner (ThematicSummary.tsx): Complete.
+- Guardrail & No-Match Alerts (ThematicSummary.tsx): Complete.
+- Retrieved Distribution Chart (RetrievedDistributionChart.tsx): Complete.
+- Expandable Case Reference Cards (CaseReferenceCard.tsx): Complete, renders
+  "Unknown" safely, displays raw chunk_text.
+- Research Disclaimer Footer (DisclaimerFooter.tsx): Complete, static.
+
+-------------------------------------------------------------------------------
+9. CURRENT DESIGN SYSTEM
+-------------------------------------------------------------------------------
+- Palette: #FAF8F5 (ivory), #FFFFFF (cards), #102A43 (navy), #B48A3E (gold),
+  emerald (Granted), rose (Rejected), amber (blocked/no_match).
+- Typography: Default system font stack; text-2xl/3xl title, text-lg headings,
+  text-sm body, text-xs metadata.
+- Borders/Radius: rounded-xl, shadow-sm, border-[#B48A3E]/35.
+
+-------------------------------------------------------------------------------
+10. TECHNICAL AND DEPLOYMENT CONSTRAINTS
+-------------------------------------------------------------------------------
+1. Static Export (output: "export", images: { unoptimized: true } in
+   frontend/next.config.ts): No SSR, no Next.js API routes, no cookies()/
+   headers(), no un-prerendered dynamic [slug] routes.
+2. Unified Render Build (render.yaml): npm --prefix frontend run build outputs
+   to frontend/out/, mounted at / by FastAPI StaticFiles after /health and
+   /api/*. Backend RAM must stay under 512 MB.
+3. API Compatibility: Must preserve POST /api/analyze contract and
+   getApiBaseUrl() same-origin resolution.
+4. Dependencies to Preserve: @tanstack/react-query, react-hook-form, zod,
+   recharts, framer-motion, lucide-react, tailwindcss, clsx, tailwind-merge,
+   class-variance-authority.
+5. Legal Guardrails: Never display judge names, judge bias scores, or
+   corpus-wide win-rate percentages. Charts must stay scoped to retrieved cases.
+
+-------------------------------------------------------------------------------
+11. IDENTIFIED UI/UX PROBLEMS
+-------------------------------------------------------------------------------
+1. Raw markdown symbols (###, *) rendered literally in ThematicSummary.tsx.
+2. Raw chunk_text string dumped in CaseReferenceCard.tsx instead of structured
+   Facts / Legal Issues / Judgment Reason / Legal Principles sections.
+3. Single-column vertical layout forces heavy scrolling on desktop.
+4. Missing favicon causes a 404 /favicon.ico console error.
+5. Hardcoded 11-court dropdown & native <select> instead of Radix Select.
+6. No dark mode toggle and no editorial serif/sans/mono typography hierarchy.
+7. No clickable inline citations linking summary points to Case Cards, and no
+   Copy/Export Brief button.
+8. HTTP 503 JSON error body from backend is hidden behind generic Error text.
+
+-------------------------------------------------------------------------------
+12. RECOMMENDED REDESIGN STRATEGY
+-------------------------------------------------------------------------------
+- Two-pane desktop workspace (lg:grid-cols-12): 7-col left pane for Statutory
+  Banner + parsed Thematic Summary + Retrieved Distribution Chart; 5-col sticky
+  right pane for Case Reference Dossiers with click-to-scroll citation links.
+- Editorial legal typography via next/font/google (Source Serif 4 + Inter +
+  JetBrains Mono — static-export compatible).
+- Light + class-based dark mode toggle preserving ivory/navy/antique-gold.
+- Lightweight client-side parser for ### Theme headings, bullet points,
+  [Case Title, Court, Date] citations, and Case Card Fact/Issue/Reason fields.
+- Upgrade filters to Radix Select, add active filter chips & Copy Brief button,
+  and add frontend/src/app/icon.svg to eliminate the /favicon.ico 404.
+
+-------------------------------------------------------------------------------
+13. COMPONENTS THAT MUST BE PRESERVED
+-------------------------------------------------------------------------------
+- frontend/src/lib/api.ts (getApiBaseUrl, analyzeBailReasoning)
+- frontend/src/types/bail.ts (AnalyzeRequest, AnalyzeResponse, RetrievedCase,
+  RetrievalFilters)
+- frontend/src/components/providers.tsx (QueryClientProvider)
+- frontend/src/components/StarterPrompts.tsx (4 benchmark starter prompts)
+- frontend/src/components/RetrievedDistributionChart.tsx (retrieved-only label)
+- frontend/src/components/DisclaimerFooter.tsx (research & 1 July 2024 notice)
+- frontend/next.config.ts (output: "export", images: { unoptimized: true })
+
+-------------------------------------------------------------------------------
+14. IMPLEMENTATION RISKS AND PRECAUTIONS
+-------------------------------------------------------------------------------
+1. Do not add Server Actions, headers()/cookies(), or dynamic routes that break
+   Next.js static export (npm --prefix frontend run build).
+2. Keep getApiBaseUrl() returning "" in production so Render same-origin works.
+3. Never render judge names, bias metrics, or corpus-wide percentages; keep
+   "Unknown" fallbacks intact.
+4. Avoid heavy markdown/highlight dependencies to keep static bundle lean.
+
+-------------------------------------------------------------------------------
+HANDOFF SUMMARY FOR REDESIGNING AI ASSISTANT
+-------------------------------------------------------------------------------
+Upgrade frontend/ (Next.js 15.1.0, React 19, TypeScript 5.7, Tailwind 3.4)
+while preserving output: "export" and images: { unoptimized: true } in
+frontend/next.config.ts. Keep POST /api/analyze via analyzeBailReasoning() and
+getApiBaseUrl() in frontend/src/lib/api.ts and types in
+frontend/src/types/bail.ts. Preserve the 4 starter prompts, 4 metadata filters,
+"Based on the cases retrieved..." summary framing, 1 July 2024 IPC/CrPC ->
+BNS/BNSS notice, "Unknown" metadata rendering, retrieved-only Recharts scope,
+and research-only footer. Verify with: npm --prefix frontend run build
+(confirming frontend/out/index.html builds with zero errors).

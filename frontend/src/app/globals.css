@@ -3,13 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --rc-ivory: #faf8f5;
-  --rc-card: #ffffff;
-  --rc-navy: #102a43;
-  --rc-gold: #b48a3e;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --border: #e5e2da;
+  --navy: #0f233a;
+  --ink-muted: #475569;
+  --gold: #a8792a;
+  --gold-tint: #fef3e2;
+  --granted: #166534;
+  --granted-bg: #ecfdf3;
+  --rejected: #991b1b;
+  --rejected-bg: #fef2f2;
 }
 
 body {
-  background-color: var(--rc-ivory);
-  color: var(--rc-navy);
+  background-color: var(--bg);
+  color: var(--navy);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
 }

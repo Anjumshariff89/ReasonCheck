@@ -6,19 +6,21 @@ export function Alert({
   variant = "info",
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & {
-  variant?: "info" | "warning" | "gold";
+  variant?: "info" | "warning" | "gold" | "error";
 }) {
   const styles =
     variant === "warning"
-      ? "border-amber-600/40 bg-amber-50 text-[#102A43]"
+      ? "border-[#B45309]/40 bg-[#FEF3E2] text-[#0F172A]"
+      : variant === "error"
+      ? "border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]"
       : variant === "gold"
-      ? "border-[#B48A3E] bg-[#FAF8F5] text-[#102A43]"
-      : "border-[#102A43]/25 bg-white text-[#102A43]";
+      ? "border-[#B45309]/40 bg-[#FEF3E2] text-[#0F172A]"
+      : "border-[#E5E2DA] bg-white text-[#0F172A]";
 
   return (
     <div
       role="alert"
-      className={cn("rounded-xl border p-4 text-sm", styles, className)}
+      className={cn("rounded-2xl border p-4 text-sm", styles, className)}
       {...props}
     />
   );
