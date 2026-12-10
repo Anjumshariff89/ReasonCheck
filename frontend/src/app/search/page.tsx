@@ -96,7 +96,7 @@ function SearchWorkspaceInner() {
 
           {activeData.retrieved_cases.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-serif-display text-lg font-semibold text-[#0F172A]">
+              <h2 className="font-serif-display text-lg font-semibold text-[#F8F4EC]">
                 Retrieved Case Reference Cards ({activeData.retrieved_cases.length})
               </h2>
               {activeData.retrieved_cases.map((item, idx) => (

@@ -10,7 +10,7 @@ import { OutcomeBadge } from "@/components/ui/outcome-badge";
 import { SectionChip } from "@/components/ui/section-chip";
 import { useResearch } from "@/context/ResearchContext";
 import { getCaseKey } from "@/lib/caseKey";
-import { EASE_JUDICIAL, floatingCardVariant, VIEWPORT_ONCE } from "@/lib/motion";
+import { EASE_JUDICIAL, floatingCardVariant } from "@/lib/motion";
 import type { RetrievedCase } from "@/types/bail";
 
 export function CaseReferenceCard({
@@ -68,8 +68,7 @@ export function CaseReferenceCard({
       custom={index}
       variants={floatingCardVariant}
       initial="hidden"
-      whileInView="visible"
-      viewport={VIEWPORT_ONCE}
+      animate="visible"
       whileHover={{ y: -2 }}
     >
     <Card className="overflow-hidden transition-colors duration-200 hover:border-[#A8792A]/50">

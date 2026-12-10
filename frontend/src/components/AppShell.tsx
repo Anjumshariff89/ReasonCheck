@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useResearch } from "@/context/ResearchContext";
+import { WorkspaceTabBackdrop } from "@/components/WorkspaceTabBackdrop";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { cn } from "@/lib/utils";
 
@@ -96,28 +97,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [mobileOpen]);
 
   const renderNav = (collapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-[#FFFFFF] text-[#0F172A]">
+    <div className="flex h-full flex-col justify-between bg-[#0B111E]/95 text-[#F8F4EC] backdrop-blur-md">
       <div>
         <div
           className={cn(
-            "flex h-16 items-center border-b border-[#E5E2DA] px-4",
+            "flex h-16 items-center border-b border-[#C59B43]/25 px-4",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
           <Link
             href="/"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] rounded-lg"
+            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] rounded-lg"
             title="ReasonCheck — Court Reasoning Analyser"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] text-[#B45309]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C59B43]/50 bg-[#141D2F] text-[#E7C68E] shadow-sm">
               <Scale className="h-5 w-5" />
             </div>
             {!collapsed && (
               <div className="leading-tight">
-                <span className="font-serif-display block text-base font-semibold text-[#0F172A]">
+                <span className="font-serif-display block text-base font-semibold text-[#F8F4EC]">
                   ReasonCheck
                 </span>
-                <span className="block text-[11px] text-[#475569]">
+                <span className="block text-[11px] text-[#C8BEB0]">
                   Court Reasoning Analyser
                 </span>
               </div>
@@ -129,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setSidebarCollapsed(true)}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#475569] hover:bg-[#FAF9F6] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+              className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#C8BEB0] hover:bg-[#141D2F] hover:text-[#E7C68E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -143,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setSidebarCollapsed(false)}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#475569] hover:bg-[#FAF9F6] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#C8BEB0] hover:bg-[#141D2F] hover:text-[#E7C68E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -154,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {NAV_GROUPS.map((group) => (
             <div key={group.heading}>
               {!collapsed && (
-                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-[#C59B43]">
                   {group.heading}
                 </p>
               )}
@@ -169,14 +170,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]",
+                          "flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]",
                           collapsed && "justify-center px-2",
                           active
-                            ? "border-l-4 border-[#B45309] bg-[#0F172A] text-white"
-                            : "text-[#475569] hover:bg-[#FAF9F6] hover:text-[#0F172A]"
+                            ? "border-l-4 border-[#C59B43] bg-[#C59B43]/15 text-[#F8F4EC] shadow-[0_0_14px_rgba(197,155,67,0.14)]"
+                            : "text-[#D6CEC0] hover:bg-[#141D2F] hover:text-[#E7C68E]"
                         )}
                       >
-                        <Icon className="h-4 w-4 shrink-0" />
+                        <Icon className={cn("h-4 w-4 shrink-0", active && "text-[#E7C68E]")} />
                         {!collapsed && <span className="truncate">{item.label}</span>}
                       </Link>
                     </li>
@@ -188,13 +189,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      <div className="border-t border-[#E5E2DA] p-4">
+      <div className="border-t border-[#C59B43]/20 p-4">
         {!collapsed ? (
-          <p className="text-[11px] leading-relaxed text-[#475569]">
+          <p className="text-[11px] leading-relaxed text-[#C8BEB0]">
             For research purposes only — Not legal advice.
           </p>
         ) : (
-          <p className="text-center text-[10px] text-[#475569]" title="For research purposes only — Not legal advice.">
+          <p className="text-center text-[10px] text-[#C8BEB0]" title="For research purposes only — Not legal advice.">
             §
           </p>
         )}
@@ -206,15 +207,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
     <div
       className={cn(
-        "flex min-h-screen",
-        isOverview ? "bg-[#14100C] text-[#F8F4EC]" : "bg-[#FAF8F3] text-[#0F233A]"
+        "relative flex min-h-screen",
+        isOverview ? "bg-[#14100C] text-[#F8F4EC]" : "bg-[#090D16] text-[#F8F4EC]"
       )}
     >
+      {!isOverview && <WorkspaceTabBackdrop route={normalizedPath} />}
+
       {/* Desktop Fixed Sidebar (shown on service pages, split from Dashboard Overview) */}
       {!isOverview && (
         <aside
           className={cn(
-            "no-print hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block border-r border-[#E5E2DA] transition-all duration-200",
+            "no-print hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block border-r border-[#C59B43]/25 transition-all duration-200",
             sidebarCollapsed ? "lg:w-[72px]" : "lg:w-[272px]"
           )}
         >
@@ -223,36 +226,48 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Mobile Off-Canvas Drawer */}
-      {mobileOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-        >
-          <div
-            className="fixed inset-0 bg-[#0F172A]/40"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative z-10 flex w-[272px] max-w-[85vw] flex-col border-r border-[#E5E2DA] bg-white">
-            <button
-              ref={closeBtnRef}
-              type="button"
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="no-print fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+          >
+            <div
+              className="fixed inset-0 bg-[#05080F]/70 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="absolute right-3 top-3.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#475569] hover:bg-[#FAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+            />
+            <motion.div
+              initial={{ x: -24, opacity: 0.6 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -24, opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex w-[272px] max-w-[85vw] flex-col border-r border-[#C59B43]/25 bg-[#0B111E]"
             >
-              <X className="h-5 w-5" />
-            </button>
-            {renderNav(false)}
-          </div>
-        </div>
-      )}
+              <button
+                ref={closeBtnRef}
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="absolute right-3 top-3.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#C8BEB0] hover:bg-[#141D2F] hover:text-[#E7C68E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              {renderNav(false)}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div
         className={cn(
-          "flex min-h-screen flex-1 flex-col transition-all duration-200",
+          "relative z-10 flex min-h-screen flex-1 flex-col transition-all duration-200",
           !isOverview && (sidebarCollapsed ? "lg:pl-[72px]" : "lg:pl-[272px]")
         )}
       >
@@ -261,7 +276,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             "no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur-md md:px-8",
             isOverview
               ? "border-[#C59B43]/25 bg-[#14100C]/80 text-[#F8F4EC]"
-              : "border-[#E5E2DA] bg-white/95 text-[#0F233A]"
+              : "border-[#C59B43]/25 bg-[#0B111E]/85 text-[#F8F4EC]"
           )}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -273,7 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 "inline-flex h-11 w-11 items-center justify-center rounded-xl border lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]",
                 isOverview
                   ? "border-[#C59B43]/30 bg-[#1D1712] text-[#E7C68E]"
-                  : "border-[#E5E2DA] bg-white text-[#0F233A]"
+                  : "border-[#C59B43]/30 bg-[#141D2F] text-[#E7C68E]"
               )}
             >
               <Menu className="h-5 w-5" />
@@ -306,7 +321,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Breadcrumbs
                   items={[{ label: "Overview", href: "/" }, { label: meta.crumb }]}
                 />
-                <p className="truncate text-sm font-semibold text-[#0F233A] md:text-base">
+                <p className="truncate text-sm font-semibold text-[#F8F4EC] md:text-base">
                   {meta.title}
                 </p>
               </div>
@@ -341,17 +356,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div
                 role="group"
                 aria-label="Workspace mode"
-                className="hidden sm:inline-flex items-center rounded-xl border border-[#E5E2DA] bg-[#FAF8F3] p-0.5 text-xs font-medium"
+                className="hidden sm:inline-flex items-center rounded-xl border border-[#C59B43]/30 bg-[#141D2F] p-0.5 text-xs font-medium"
               >
                 <Link
                   href="/"
-                  className="rounded-lg px-3 py-1.5 text-[#475569] transition-colors hover:text-[#0F233A]"
+                  className="rounded-lg px-3 py-1.5 text-[#D6CEC0] transition-colors hover:text-[#E7C68E]"
                 >
                   Overview
                 </Link>
                 <Link
                   href="/search"
-                  className="rounded-lg bg-[#0F233A] px-3 py-1.5 text-white shadow-sm transition-colors"
+                  className="rounded-lg border border-[#C59B43]/40 bg-[#C59B43]/20 px-3 py-1.5 text-[#F8F4EC] shadow-sm transition-colors"
                 >
                   Analyser
                 </Link>
@@ -363,15 +378,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
                 isOverview
                   ? "border-[#C59B43]/35 bg-[#1E1711]/90 text-[#E7C68E]"
-                  : "border-[#BBF7D0] bg-[#ECFDF3] text-[#166534]"
+                  : "border-[#C59B43]/35 bg-[#141D2F]/90 text-[#E7C68E]"
               )}
             >
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  isOverview ? "bg-[#4ADE80]" : "bg-[#166534]"
-                )}
-              />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
               <span className="hidden md:inline">Guardrails Active</span>
               <span className="md:hidden">Guardrails</span>
             </span>
@@ -398,9 +408,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
           <motion.div
             key={normalizedPath}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0.96, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
             {children}
           </motion.div>

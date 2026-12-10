@@ -6,6 +6,7 @@ import { CaseReferenceCard } from "@/components/CaseReferenceCard";
 import { DisclaimerFooter } from "@/components/DisclaimerFooter";
 import { RetrievedDistributionChart } from "@/components/RetrievedDistributionChart";
 import { ThematicSummary } from "@/components/ThematicSummary";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -69,21 +70,27 @@ export default function AnalysisPage() {
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded-xl border border-[#166534]/25 bg-[#ECFDF3] p-4">
                 <OutcomeBadge outcome="Granted" />
-                <p className="mt-2 text-2xl font-bold text-[#166534]">{granted.length}</p>
+                <p className="mt-2 text-2xl font-bold text-[#166534]">
+                  <AnimatedCounter value={granted.length} />
+                </p>
               </div>
               <div className="rounded-xl border border-[#991B1B]/25 bg-[#FEF2F2] p-4">
                 <OutcomeBadge outcome="Rejected" />
-                <p className="mt-2 text-2xl font-bold text-[#991B1B]">{rejected.length}</p>
+                <p className="mt-2 text-2xl font-bold text-[#991B1B]">
+                  <AnimatedCounter value={rejected.length} />
+                </p>
               </div>
               <div className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-4">
                 <OutcomeBadge outcome="Other / Unknown" />
-                <p className="mt-2 text-2xl font-bold text-[#0F172A]">{other.length}</p>
+                <p className="mt-2 text-2xl font-bold text-[#0F172A]">
+                  <AnimatedCounter value={other.length} />
+                </p>
               </div>
             </div>
           </Card>
 
           <div className="space-y-3">
-            <h2 className="font-serif-display text-lg font-semibold text-[#0F172A]">
+            <h2 className="font-serif-display text-lg font-semibold text-[#F8F4EC]">
               Supporting Precedents ({cases.length})
             </h2>
             {cases.map((item, idx) => (

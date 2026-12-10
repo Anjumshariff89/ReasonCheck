@@ -65,7 +65,7 @@ export function StarterPrompts({
 
   return (
     <section aria-label="Example research questions" className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-[#E7C68E]">
         Starter Research Questions
       </h2>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
