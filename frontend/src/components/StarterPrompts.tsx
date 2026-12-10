@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertOctagon, Ban, FileCheck2, Lock, Play } from "lucide-react";
+import { FileCheck2, GitCompare, Play, Scale, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface StarterPromptItem {
@@ -12,24 +12,28 @@ export interface StarterPromptItem {
 
 export const STARTER_PROMPTS: StarterPromptItem[] = [
   {
-    title: "Narcotics Bail Rejection",
-    question: "What reasons do courts give for rejecting bail in narcotics cases?",
-    icon: Ban,
+    title: "Factors Behind Bail Rejection",
+    question:
+      "What key factors do courts consider when rejecting regular bail applications in serious criminal cases?",
+    icon: Scale,
   },
   {
-    title: "Anticipatory Bail in Fraud Cases",
-    question: "How do courts approach anticipatory bail in fraud cases?",
-    icon: AlertOctagon,
-  },
-  {
-    title: "Bail Granted in Cheating Cases",
-    question: "Why do courts grant bail in cheating cases?",
+    title: "Reasoning Behind Bail Approval",
+    question:
+      "What reasons do courts provide when granting bail in cheating and financial fraud cases?",
     icon: FileCheck2,
   },
   {
-    title: "Custodial Interrogation and Bail",
-    question: "How does the need for custodial interrogation affect bail decisions?",
-    icon: Lock,
+    title: "Custodial Interrogation Analysis",
+    question:
+      "How do courts discuss the need for custodial interrogation while deciding anticipatory bail applications?",
+    icon: Search,
+  },
+  {
+    title: "Comparative Judicial Reasoning",
+    question:
+      "How does the reasoning differ between bail orders granting and rejecting bail in similar cases?",
+    icon: GitCompare,
   },
 ];
 
@@ -65,9 +69,14 @@ export function StarterPrompts({
 
   return (
     <section aria-label="Example research questions" className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-[#E7C68E]">
-        Starter Research Questions
-      </h2>
+      <div>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#E7C68E]">
+          EXPLORE LEGAL REASONING
+        </h2>
+        <p className="mt-1 text-xs text-[#D6CEC0]">
+          Start with a research question or explore patterns in judicial bail decisions.
+        </p>
+      </div>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {STARTER_PROMPTS.map((item) => {
           const Icon = item.icon;

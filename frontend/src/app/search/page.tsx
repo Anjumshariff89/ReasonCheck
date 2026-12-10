@@ -71,7 +71,7 @@ function SearchWorkspaceInner() {
 
       {mutation.isError && (
         <ErrorState
-          title="Unable to reach ReasonCheck API"
+          title="Unable to reach VerdictReason API"
           message={mutation.error.message}
           onRetry={() => {
             if (query.trim().length >= 3) {

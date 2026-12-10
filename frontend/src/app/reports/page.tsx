@@ -69,7 +69,7 @@ export default function ReportsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DA] pb-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                  ReasonCheck Research Brief
+                  VerdictReason Research Brief
                 </p>
                 <h2 className="font-serif-display text-xl font-semibold text-[#0F172A]">
                   {response?.query || "Selected Bail Jurisprudence Precedents"}

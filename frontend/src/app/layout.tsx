@@ -6,7 +6,7 @@ import { ResearchProvider } from "@/context/ResearchContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ReasonCheck — Bail Research Workspace",
+  title: "VerdictReason — Bail Research Workspace",
   description:
     "AI-assisted retrieval and reasoning analysis across Indian bail judgments.",
 };

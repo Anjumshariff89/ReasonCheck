@@ -334,7 +334,7 @@ export default function DashboardPage() {
               WORKSPACE MODULES
             </p>
             <h2 className="font-serif-display mt-1 text-3xl font-bold text-[#F8F4EC]">
-              Overview of ReasonCheck Research Features
+              Overview of VerdictReason Research Features
             </h2>
           </div>
 

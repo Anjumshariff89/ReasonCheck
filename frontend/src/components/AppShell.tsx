@@ -14,7 +14,6 @@ import {
   GitCompare,
   History,
   Menu,
-  Scale,
   Search,
   Sparkles,
   X,
@@ -108,15 +107,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/"
             className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] rounded-lg"
-            title="ReasonCheck — Court Reasoning Analyser"
+            title="VerdictReason — Court Reasoning Analyser"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C59B43]/50 bg-[#141D2F] text-[#E7C68E] shadow-sm">
-              <Scale className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C59B43]/45 bg-[#141D2F]/90 p-1 shadow-[0_0_12px_rgba(197,155,67,0.18)]">
+              <img
+                src="/images/verdict-reason-logo.png"
+                alt="VerdictReason logo"
+                className="h-full w-full object-contain"
+              />
             </div>
             {!collapsed && (
               <div className="leading-tight">
                 <span className="font-serif-display block text-base font-semibold text-[#F8F4EC]">
-                  ReasonCheck
+                  VerdictReason
                 </span>
                 <span className="block text-[11px] text-[#C8BEB0]">
                   Court Reasoning Analyser
@@ -297,15 +300,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/"
                 className="flex items-center gap-3 rounded-lg pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43]"
-                title="ReasonCheck — Grounded Court Reasoning Analyser"
+                title="VerdictReason — Grounded Court Reasoning Analyser"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C59B43]/50 bg-[#1E1711] text-[#E7C68E] shadow-sm">
-                  <Scale className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C59B43]/45 bg-[#1E1711]/90 p-1 shadow-[0_0_12px_rgba(197,155,67,0.18)]">
+                  <img
+                    src="/images/verdict-reason-logo.png"
+                    alt="VerdictReason logo"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div className="leading-tight">
                   <div className="flex items-center gap-2">
                     <span className="font-serif-display text-base font-bold tracking-wide text-[#F8F4EC] md:text-lg">
-                      ReasonCheck
+                      VerdictReason
                     </span>
                     <span className="hidden rounded-full border border-[#C59B43]/40 bg-[#C59B43]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E7C68E] sm:inline-block">
                       Bail Jurisprudence

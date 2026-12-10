@@ -69,7 +69,7 @@ export function QueryFilterForm({
   onSubmitQuery: (query: string, filters: RetrievalFilters) => void;
 }) {
   const { history } = useResearch();
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(true);
   const [acOpen, setAcOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const listboxId = useId();
@@ -272,7 +272,7 @@ export function QueryFilterForm({
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-xs font-semibold text-[#0F172A] hover:bg-[#FAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#B45309]" />
-            <span>Backend Search Filters</span>
+            <span>Filter</span>
             {activeChips.length > 0 && (
               <span className="rounded-full bg-[#FEF3E2] px-2 py-0.5 text-[11px] text-[#B45309]">
                 {activeChips.length}
